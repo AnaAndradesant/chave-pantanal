@@ -18,38 +18,68 @@
     });
   }
   const seta = () => el("div", "seta");
-  const exemplosDaLinha = l => [...new Set(l.supressao.ex.concat(l.degradacao.ex))];
 
   /* ---------- montagem ---------- */
   PASSOS.forEach(p => {
-    raiz.append(bloco("passo", p.titulo, p.sub, { titulo: p.titulo.split("·")[1].trim(), exemplos: p.exemplos }));
+    const b = bloco("passo", p.titulo, p.sub, { titulo: p.titulo.split("·")[1].trim(), exemplos: p.exemplos });
+    if (p.decisao) raiz.append(linhaPasso(p), el("div", "seta-rot", "se não, continue ↓"));
+    else raiz.append(b);
     raiz.append(seta());
   });
-  raiz.append(el("div", "cabec", "<span>Se removeu…</span><span>Passo 3 · Responda às perguntas</span><span>Passo 4 · Classe</span>"));
-  LINHAS.filter(l => l.grupo === "sem").forEach(l => raiz.append(l.perguntas ? linhaPerguntas(l) : linhaSeta(l)));
+  raiz.append(el("div", "cabec", "<span>Se removeu…</span><span>Passo 4 · Responda às perguntas, se houver</span><span>Passo 5 · Classe</span>"));
+  const jaLigadas = LINHAS.map(l => l.simLeva).filter(Boolean);
+  LINHAS.filter(l => l.grupo === "sem" && !jaLigadas.includes(l.id)).forEach(l => raiz.append(l.perguntas ? linhaPerguntas(l) : linhaSeta(l)));
   const grupo = el("div", "grupo-com");
-  LINHAS.filter(l => l.grupo === "com").forEach(l => grupo.append(linhaDireta(l)));
+  LINHAS.filter(l => l.grupo === "com").forEach(l => grupo.append(linhaSeta(l)));
   grupo.append(el("p", "nota", NOTA_POLIGONO));
-  raiz.append(grupo);
-  raiz.append(bloco("pasto", PASTO.titulo, PASTO.texto, { titulo: "Pasto exótico plantado", exemplos: PASTO.exemplos }));
+  raiz.append(grupo, el("p", "nota-duvida", NOTA_DUVIDA));
 
+  /* Passo que é pergunta: "sim" leva à classe ao lado, "não" segue para o próximo passo */
+  function linhaPasso(p) {
+    const row = el("div", "linha decisao linha-passo"), nome = p.titulo.split("·")[1].trim();
+    const bP = bloco("passo", p.titulo, p.sub, { titulo: nome, exemplos: p.exemplos, container: row });
+    const bC = blocoClasse(p.decisao, { estrato: "Pasto exótico" }, row);
+    bC.classList.add("c-unica");
+    row.append(bP, bC);
+    setas(row, [{ de: bP, para: bC, tipo: "reta", rot: "sim", cor: "sup" }]);
+    return row;
+  }
+
+  /* Estrato + duas perguntas. O último "sim" vai para a caixa de supressão ou,
+     se a linha tem "simLeva", para o estrato seguinte, desenhado logo abaixo. */
   function linhaPerguntas(l) {
     const row = el("div", "linha decisao");
     const [q1, q2] = l.perguntas;
-    const ex = exemplosDaLinha(l);
+    const dest = l.simLeva && LINHAS.find(x => x.id === l.simLeva);
+    const ex = [...new Set((l.supressao ? l.supressao.ex : []).concat(l.degradacao.ex))];
+    const exQ = dest ? ex.concat(dest.direto.ex) : ex;
     const bE = bloco("estrato", l.estrato, l.sub, { titulo: l.estrato, exemplos: ex, container: row });
-    const b1 = bloco("q q1", q1.texto, "", { titulo: q1.texto, exemplos: ex, container: row });
-    const b2 = bloco("q q2", q2.texto, "", { titulo: q2.texto, exemplos: ex.concat(EX_MECANIZACAO), container: row });
-    const bD = blocoClasse(l.degradacao, l, row), bS = blocoClasse(l.supressao, l, row);
-    bD.classList.add("c-deg"); bS.classList.add("c-sup");
-    row.append(bE, b1, bD, b2, bS);
-    setas(row, [
+    const b1 = bloco("q q1", q1.texto, q1.sub, { titulo: q1.texto, exemplos: exQ, container: row });
+    const b2 = bloco("q q2", q2.texto, q2.sub, { titulo: q2.texto, exemplos: exQ, container: row });
+    const bD = blocoClasse(l.degradacao, l, row);
+    bD.classList.add("c-deg");
+    row.append(bE, b1, bD, b2);
+    const lista = [
       { de: bE, para: b1, tipo: "h", cor: "n" },
       { de: b1, para: bD, tipo: "h", rot: q1.naoRotulo, cor: "deg" },
       { de: b1, para: b2, tipo: "v", rot: q1.simRotulo, cor: "n" },
-      { de: b2, para: bS, tipo: "h", rot: q2.simRotulo, cor: "sup" },
       { de: b2, para: bD, tipo: "sobe", rot: q2.naoRotulo, cor: "deg" }
-    ]);
+    ];
+    if (dest) {
+      row.classList.add("dupla");
+      const bE2 = bloco("estrato2", dest.estrato, dest.sub, { titulo: dest.estrato, exemplos: dest.direto.ex, container: row });
+      const bS2 = blocoClasse(dest.direto, dest, row);
+      bS2.classList.add("c-dest");
+      row.append(bE2, bS2);
+      lista.push({ de: b2, para: bE2, tipo: "desce", rot: q2.simRotulo, cor: "n" },
+        { de: bE2, para: bS2, tipo: "reta", cor: CLASSES[dest.direto.classe].tipo });
+    } else {
+      const bS = blocoClasse(l.supressao, l, row);
+      bS.classList.add("c-sup");
+      row.append(bS);
+      lista.push({ de: b2, para: bS, tipo: "h", rot: q2.simRotulo, cor: "sup" });
+    }
+    setas(row, lista);
     return row;
   }
 
@@ -90,6 +120,9 @@
           } else { pts = [[cx(A), ay + ah], [cx(A), B.offsetTop]]; px = cx(A) + 28; py = (ay + ah + B.offsetTop) / 2; }
         } else if (s.tipo === "reta") {
           pts = [[ax + aw, cy(A)], [B.offsetLeft, cy(A)]];
+          px = (ax + aw + B.offsetLeft) / 2 - 4; py = cy(A) - 12;
+        } else if (s.tipo === "desce") {
+          pts = [[ax, cy(A)], [cx(B), cy(A)], [cx(B), B.offsetTop]]; px = (ax + cx(B)) / 2; py = cy(A) - 12;
         } else if (s.tipo === "h") {
           const y = s.cor === "deg" ? cy(A) - 8 : s.cor === "sup" ? cy(A) + 4 : cy(A);
           pts = [[ax + aw, y], [B.offsetLeft, y]]; px = (ax + aw + B.offsetLeft) / 2 - 6; py = s.cor === "sup" ? y + 14 : y - 12;
@@ -109,16 +142,6 @@
     new ResizeObserver(desenhar).observe(row);
     document.fonts && document.fonts.ready.then(desenhar);
   }
-  function linhaDireta(l) {
-    const row = el("div", "linha direta");
-    const c1 = el("div", "col"), c2 = el("div", "col meio"), c3 = el("div", "col");
-    c1.append(bloco("", l.estrato, l.sub, { titulo: l.estrato, exemplos: l.direto.ex, container: row }));
-    c2.append(el("div", "fio", l.rotulo));
-    c3.append(blocoClasse(l.direto, l, row));
-    row.append(c1, c2, c3);
-    return row;
-  }
-
   /* ---------- painel ---------- */
   let painel = null;
   function limpar() {
@@ -163,7 +186,7 @@
     }
 
     if (alvo.container) alvo.container.append(painel); else botao.after(painel);
-    requestAnimationFrame(() => painel.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    requestAnimationFrame(() => painel && painel.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
 
   function mostrar(corpo, ex) {
@@ -182,7 +205,7 @@
     const meta = el("dl", "meta");
     meta.innerHTML = (ex.periodo ? `<dt>Período</dt><dd>${ex.periodo}</dd>` : "") + (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + (ex.coord ? `<dt>Coordenada</dt><dd>${ex.coord}</dd>` : "") + `<dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
     ficha.append(meta);
-    if (ex.antes && ex.depois) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas."));
+    if (ex.planetPar || (ex.antes && ex.depois)) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas."));
     if (ex.sequencia) ficha.append(el("p", "dica", "Clique em uma data para parar nela; ▶ volta a reproduzir."));
     corpo.append(vis, ficha);
   }

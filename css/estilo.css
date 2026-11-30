@@ -221,3 +221,18 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .seq .seq-mini.on img,.seq .seq-mini:hover img{opacity:1}
 .seq-tocar:focus-visible,.seq-mini:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .fig.seq{width:100%;max-width:561px}
+
+/* passo com pergunta (pasto exótico) e nota de dúvida */
+.linha.linha-passo{padding:0}
+.linha.linha-passo .passo{grid-area:1/1/2/3}
+.seta-rot{text-align:center;font:600 12.5px "JetBrains Mono",monospace;color:#8fb3a3;margin:-2px 0 2px}
+.nota-duvida{margin:4px 0 0;padding:16px 22px;border-radius:var(--raio);border:1px dashed var(--linha2);color:var(--txt2);font-size:14px}
+.nota-duvida b{color:var(--txt)}
+.chave.foco .nota-duvida{opacity:.4}
+@media (max-width:820px){.linha.linha-passo{padding:0;border-color:transparent}.linha.linha-passo .passo{grid-area:1/1}.linha.linha-passo .painel{margin:0}}
+
+/* Só arbustos ligado a Herbácea + arbustos */
+.linha.decisao .estrato2{grid-area:3/1}
+.linha.decisao .c-dest{grid-area:3/3}
+.linha.decisao.dupla .painel{grid-row:4}
+@media (max-width:820px){.linha.decisao .estrato2{grid-area:4/1}.linha.decisao .c-dest{grid-area:5/1}.linha.decisao.dupla .c-deg{grid-area:6/1}.linha.decisao.dupla .painel{grid-row:7}}

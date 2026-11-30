@@ -166,6 +166,14 @@ EXEMPLOS.q_avanco = {
   sequencia: ["jun/25", "jul/25", "ago/25", "set/25", "out/25"].map((rotulo, i) => ({ src: `q_avanco_${i + 1}.jpg`, rotulo }))
 };
 
+exemploQgis("degrad_p", "deg", "Degradação · caso P", "-19.314924, -57.326144",
+  "Mudança de cor em manchas entre a estrada e o curso d'água, com exposição parcial do solo. É degradação, pois o solo não está tão exposto.", ["jan/26", "abr/26"]);
+exemploQgis("degrad_q", "deg", "Degradação · caso Q", "-19.823157, -57.402207",
+  "Áreas mais claras junto à estrada na segunda data, com vegetação remanescente. É degradação, pois o solo não está tão exposto.", ["mai/26", "ago/26"]);
+exemploQgis("sup_arbo", "sup", "Removeu arbóreas · caso R", "-16.406395, -57.031536",
+  "Vegetação arbórea removida junto à estrada: em jun/25 a área estava coberta e em ago/26 aparece aberta, com solo claro.", ["jun/25", "ago/26"]);
+
+/* Passos no alto da chave. Com "decisao", o passo é uma pergunta: "sim" leva à classe, "não" segue abaixo. */
 const PASSOS = [
   {
     id: "passo1",
@@ -174,8 +182,15 @@ const PASSOS = [
     exemplos: ["q_avanco"]
   },
   {
-    id: "passo2",
-    titulo: "Passo 2 · Quais estratos foram removidos? Siga a linha correspondente abaixo",
+    id: "pasto",
+    titulo: "Passo 2 · Há sinal de pasto exótico plantado?",
+    sub: "Limpeza mecanizada intensa para semeadura, seguida de tonalidade verde-limão brilhante e formato geométrico da área. Vale com os murundus mantidos ou removidos.",
+    exemplos: ["q_sup_past_exo", "q_sup_past_exo_2"],
+    decisao: { classe: "sup", obs: "pasto exótico: sempre", ex: ["q_sup_past_exo", "q_sup_past_exo_2"] }
+  },
+  {
+    id: "passo3",
+    titulo: "Passo 3 · Quais estratos foram removidos? Siga a linha correspondente abaixo",
     sub: "Confirme se houve remoção de um dos estratos: herbácea, arbustos e arbóreas, na Planet ou em alta resolução",
     exemplos: ["q_sup_herb_2", "q_sup_arbu_herb", "q_sup_arbu_arbo", "q_sup_tres_estratos_3"]
   }
@@ -188,47 +203,41 @@ const CLASSES = {
   man: { nome: "Manejo ou degradação", tipo: "deg" }
 };
 
-/* Exemplos extras da pergunta sobre mecanização (o slide 32 é o p32) */
-const EX_MECANIZACAO = [];
-
 /* Linhas do fluxograma. "ex" indica os exemplos de cada caixa de classe.
    Com "perguntas": as duas levam à mesma caixa "degradacao" pela seta naoRotulo.
+   Com "simLeva": o último "sim" leva ao estrato com esse id, em vez de uma supressão própria.
    Com "direto": o estrato leva direto à classe. */
 const LINHAS = [
   {
     id: "herb", estrato: "Só herbácea", sub: "gramíneas e ervas", grupo: "sem",
     perguntas: [
-      { texto: "Solo exposto visível na Sentinel do ano?", simRotulo: "sim", naoRotulo: "não" },
-      { texto: "Identificou limpeza mecanizada intensa?", simRotulo: "sim", naoRotulo: "não" }
+      { texto: "Solo exposto visível na Sentinel do ano?", sub: "olhe a data de detecção", simRotulo: "sim", naoRotulo: "não" },
+      { texto: "Identificou limpeza mecanizada intensa?", sub: "raspou a vegetação rente ao solo", simRotulo: "sim", naoRotulo: "não" }
     ],
     supressao: { classe: "sup", obs: "com limpeza intensa", ex: ["q_sup_herb_3", "q_herb_sup", "q_sup_herb", "q_sup_herb_2"] },
-    degradacao: { classe: "man", obs: "sem solo exposto ou sem limpeza intensa", ex: ["q_degrad"] }
+    degradacao: { classe: "man", obs: "sem solo exposto ou sem limpeza intensa", ex: ["q_degrad", "q_degrad_p"] }
   },
   {
-    id: "arb", estrato: "Só arbustos", sub: "herbácea mantida", grupo: "sem",
-    direto: { classe: "deg", obs: "é limpeza", ex: ["q_degrad_arbus"] }
+    id: "arb", estrato: "Só arbustos", sub: "vegetação lenhosa baixa", grupo: "sem",
+    perguntas: [
+      { texto: "Identificou limpeza mecanizada?", simRotulo: "sim", naoRotulo: "não" },
+      { texto: "A limpeza é intensa?", sub: "se for, removeu também a herbácea", simRotulo: "sim", naoRotulo: "não" }
+    ],
+    degradacao: { classe: "deg", obs: "herbácea mantida: é limpeza", ex: ["q_degrad_arbus", "q_degrad_q"] },
+    simLeva: "herbarb"
   },
   {
     id: "herbarb", estrato: "Herbácea + arbustos", sub: "árvores mantidas", grupo: "sem",
     direto: { classe: "sup", obs: "removeu os dois estratos", ex: ["q_sup_arbu_herb", "q_supr_arbu_herb"] }
   },
   {
-    id: "arbarbo", estrato: "Arbustos + arbóreas", sub: "estratos lenhosos", grupo: "com",
-    rotulo: "solo muito ou pouco exposto", direto: { classe: "sup", obs: "independe do solo", ex: ["q_sup_arbu_arbo"] }
-  },
-  {
-    id: "tres", estrato: "Os três estratos", sub: "remoção completa", grupo: "com",
-    rotulo: "qualquer nível de solo exposto", direto: { classe: "sup", obs: "independe do solo", ex: ["q_sup_tres_estratos_3", "q_sup_tres_estratos", "q_sup_tres_estratos_2"] }
+    id: "arbo", estrato: "Removeu arbóreas", sub: "com ou sem os outros estratos", grupo: "com",
+    direto: { classe: "sup", obs: "independe do solo exposto", ex: ["q_sup_arbo", "q_sup_arbu_arbo", "q_sup_tres_estratos_3", "q_sup_tres_estratos", "q_sup_tres_estratos_2"] }
   }
 ];
 
 const NOTA_POLIGONO = "Forma do polígono (arbóreas/arbustivas): mapear só onde havia vegetação arbórea na imagem do ano anterior";
 
-const PASTO = {
-  id: "pasto",
-  titulo: "Regra à parte · Pasto exótico plantado: sempre classificar como SUPRESSÃO",
-  texto: "Para confirmar esse uso, verificar evidências de limpeza mecanizada intensa para semeadura, seguida de tonalidade verde-limão brilhante e formato geométrico da área.",
-  exemplos: ["q_sup_past_exo", "q_sup_past_exo_2"]
-};
+const NOTA_DUVIDA = "<b>Não deu para decidir?</b> Não force a classe: leve o caso como dúvida.";
 
 const FONTE = "Regras de mapeamento PRODES Pantanal 2026";
