@@ -22,7 +22,7 @@
   /* ---------- montagem ---------- */
   PASSOS.forEach(p => {
     const b = bloco("passo", p.titulo, p.sub, { titulo: p.titulo.split("·")[1].trim(), exemplos: p.exemplos });
-    if (p.decisao) raiz.append(linhaPasso(p), el("div", "seta-rot", "se não, continue ↓"));
+    if (p.decisao) raiz.append(linhaPasso(p), el("div", "seta-rot", `se ${p.decisao.resposta === "sim" ? "não" : "sim"}, continue ↓`));
     else raiz.append(b);
     raiz.append(seta());
   });
@@ -34,14 +34,14 @@
   grupo.append(el("p", "nota", NOTA_POLIGONO));
   raiz.append(grupo, el("p", "nota-duvida", NOTA_DUVIDA));
 
-  /* Passo que é pergunta: "sim" leva à classe ao lado, "não" segue para o próximo passo */
+  /* Passo que é pergunta: a "resposta" leva à classe ao lado e a outra segue para o próximo passo */
   function linhaPasso(p) {
     const row = el("div", "linha decisao linha-passo"), nome = p.titulo.split("·")[1].trim();
     const bP = bloco("passo", p.titulo, p.sub, { titulo: nome, exemplos: p.exemplos, container: row });
-    const bC = blocoClasse(p.decisao, { estrato: "Pasto exótico" }, row);
+    const bC = blocoClasse(p.decisao, p.decisao, row);
     bC.classList.add("c-unica");
     row.append(bP, bC);
-    setas(row, [{ de: bP, para: bC, tipo: "reta", rot: "sim", cor: "sup" }]);
+    setas(row, [{ de: bP, para: bC, tipo: "reta", rot: p.decisao.resposta, cor: CLASSES[p.decisao.classe].tipo }]);
     return row;
   }
 

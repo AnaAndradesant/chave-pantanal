@@ -168,7 +168,7 @@ EXEMPLOS.q_avanco = {
 
 /* Passo 1, contraexemplo: muda a cor na Sentinel, mas a Planet não mostra remoção. */
 EXEMPLOS.q_sem_remocao = {
-  titulo: "Sem remoção e sem maquinário", classe: null, chip: "Não houve remoção",
+  titulo: "Sem remoção e sem maquinário", classe: "man",
   fonte: "Exemplos do projeto (Planet e QGIS)", periodo: "mai/26 a jul/26 (Planet)", coord: "-19.32266, -56.7305",
   texto: "A Sentinel fica mais rosada, mas na Planet a vegetação arbórea e as estradas continuam iguais nas três datas. Só muda o tom da herbácea e das lagoas. Não há faixas em linha reta nem avanço de maquinário.",
   antes: { src: "q_sem_remocao_s_antes.jpg", rotulo: "Sentinel-2 2025" },
@@ -183,20 +183,21 @@ exemploQgis("degrad_q", "deg", "Degradação · caso Q", "-19.823157, -57.402207
 exemploQgis("sup_arbo", "sup", "Removeu arbóreas · caso R", "-16.406395, -57.031536",
   "Vegetação arbórea removida junto à estrada: em jun/25 a área estava coberta e em ago/26 aparece aberta, com solo claro.", ["jun/25", "ago/26"]);
 
-/* Passos no alto da chave. Com "decisao", o passo é uma pergunta: "sim" leva à classe, "não" segue abaixo. */
+/* Passos no alto da chave. Com "decisao", o passo é uma pergunta: a "resposta" leva à classe ao lado e a outra segue abaixo. */
 const PASSOS = [
   {
     id: "passo1",
-    titulo: "Passo 1 · Confirme que houve remoção",
+    titulo: "Passo 1 · Confirme a remoção: identificou maquinário?",
     sub: "Faixas em linha reta que avançam em intervalo curto (Planet mês a mês, Sentinel a cada poucos dias)",
-    exemplos: ["q_avanco", "q_sem_remocao"]
+    exemplos: ["q_avanco", "q_sem_remocao"],
+    decisao: { resposta: "não", estrato: "Sem maquinário", classe: "man", obs: "sem sinal de maquinário", ex: ["q_sem_remocao"] }
   },
   {
     id: "pasto",
     titulo: "Passo 2 · Há sinal de pasto exótico plantado?",
     sub: "Limpeza mecanizada intensa para semeadura, seguida de tonalidade verde-limão brilhante e formato geométrico da área. Vale com os murundus mantidos ou removidos.",
     exemplos: ["q_sup_past_exo", "q_sup_past_exo_2"],
-    decisao: { classe: "sup", obs: "pasto exótico: sempre", ex: ["q_sup_past_exo", "q_sup_past_exo_2"] }
+    decisao: { resposta: "sim", estrato: "Pasto exótico", classe: "sup", obs: "pasto exótico: sempre", ex: ["q_sup_past_exo", "q_sup_past_exo_2"] }
   },
   {
     id: "passo3",
