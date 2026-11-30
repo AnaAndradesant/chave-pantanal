@@ -169,20 +169,59 @@
   function mostrar(corpo, ex) {
     corpo.innerHTML = "";
     const vis = el("div", "p-vis");
-    if (ex.antes && ex.depois) vis.append(comparador(ex.antes, ex.depois));
+    if (ex.sequencia) vis.append(sequencia(ex.sequencia));
+    else if (ex.antes && ex.depois) vis.append(comparador(ex.antes, ex.depois));
     else if (ex.imagem) vis.append(figura(ex.imagem, "unica"));
     if (ex.planet) vis.append(figura(ex.planet, "planet"));
     if (ex.planetPar) vis.append(comparador(ex.planetPar.antes, ex.planetPar.depois, "Planet"));
 
     const ficha = el("div", "ficha");
     if (ex.classe) { const c = CLASSES[ex.classe]; ficha.append(el("span", "chip " + c.tipo, "Decisão: " + c.nome)); }
-    else ficha.append(el("span", "chip", "Caso de referência / dúvida"));
+    else ficha.append(el("span", "chip", ex.chip || "Caso de referência / dúvida"));
     ficha.append(el("h3", "nome", ex.titulo), el("p", "desc", ex.texto));
     const meta = el("dl", "meta");
-    meta.innerHTML = (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + `<dt>Coordenada</dt><dd>${ex.coord}</dd><dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
+    meta.innerHTML = (ex.periodo ? `<dt>Período</dt><dd>${ex.periodo}</dd>` : "") + (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + (ex.coord ? `<dt>Coordenada</dt><dd>${ex.coord}</dd>` : "") + `<dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
     ficha.append(meta);
     if (ex.antes && ex.depois) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas."));
+    if (ex.sequencia) ficha.append(el("p", "dica", "Clique em uma data para parar nela; ▶ volta a reproduzir."));
     corpo.append(vis, ficha);
+  }
+
+  /* Série de datas alinhadas: imagem grande + botão de reprodução + miniaturas */
+  function sequencia(lista) {
+    const fig = el("figure", "fig seq"), tela = el("div", "seq-tela"), barra = el("div", "seq-barra"), tag = el("span", "tag");
+    const imgs = lista.map(f => { const i = el("img"); i.src = IMG + f.src; i.alt = "Planet, " + f.rotulo; tela.append(i); return i; });
+    const tocar = el("button", "seq-tocar"); tocar.type = "button";
+    tela.append(tag, tocar);
+    const minis = lista.map((f, i) => {
+      const b = el("button", "seq-mini", `<img src="${IMG}${f.src}" alt=""><span>${f.rotulo}</span>`);
+      b.type = "button"; b.addEventListener("click", () => { parar(); ver(i); }); barra.append(b); return b;
+    });
+    let atual = 0, timer = null;
+    const ultima = lista.length - 1;
+    function ver(i) {
+      atual = i;
+      imgs.forEach((m, k) => m.classList.toggle("on", k === i));
+      minis.forEach((m, k) => { m.classList.toggle("on", k === i); m.setAttribute("aria-pressed", k === i); });
+      tag.textContent = `Planet · ${lista[i].rotulo} (${i + 1}/${lista.length})`;
+    }
+    function parar() { clearTimeout(timer); timer = null; tocar.textContent = "▶"; tocar.setAttribute("aria-label", "Reproduzir a sequência"); }
+    /* roda em ciclo como um gif, com pausa maior na última data */
+    function seguir() {
+      timer = setTimeout(() => {
+        if (!fig.isConnected) { parar(); return; }
+        ver(atual === ultima ? 0 : atual + 1);
+        seguir();
+      }, atual === ultima ? 2400 : 1200);
+    }
+    function reproduzir() { tocar.textContent = "❚❚"; tocar.setAttribute("aria-label", "Pausar a sequência"); seguir(); }
+    tocar.addEventListener("click", () => { if (timer) parar(); else { ver(atual === ultima ? 0 : atual + 1); reproduzir(); } });
+    imgs[0].addEventListener("load", () => { tela.style.aspectRatio = imgs[0].naturalWidth + " / " + imgs[0].naturalHeight; });
+    parar(); ver(0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      Promise.all(imgs.map(m => m.decode().catch(() => {}))).then(() => { if (fig.isConnected && !timer && atual === 0) reproduzir(); });
+    fig.append(tela, barra);
+    return fig;
   }
 
   function figura(f, cls) {

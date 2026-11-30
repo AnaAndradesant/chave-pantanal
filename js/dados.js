@@ -158,12 +158,20 @@ exemploQgis("sup_past_exo", "sup", "Pasto exótico · caso N", "-19.247634, -56.
 exemploQgis("sup_past_exo_2", "sup", "Pasto exótico · caso O", "-19.5293, -56.951403",
   "Área com tonalidade verde brilhante e limites retos após a limpeza.");
 
+/* Sequência do Passo 1: imagens Planet alinhadas, da mais antiga para a mais nova. Mesmo local do slide 45. */
+EXEMPLOS.q_avanco = {
+  titulo: "Avanço do maquinário", classe: null, chip: "Confirmação da remoção",
+  fonte: "Exemplos do projeto (Planet)", periodo: "jun/25 a out/25", coord: "-16.41842, -55.45102",
+  texto: "A mesma área em cinco datas: a remoção começa em um trecho pequeno, avança por partes e, na última data, ocupa quase toda a área entre as duas estradas.",
+  sequencia: ["jun/25", "jul/25", "ago/25", "set/25", "out/25"].map((rotulo, i) => ({ src: `q_avanco_${i + 1}.jpg`, rotulo }))
+};
+
 const PASSOS = [
   {
     id: "passo1",
     titulo: "Passo 1 · Confirme que houve remoção",
     sub: "Faixas em linha reta que avançam em intervalo curto (Planet mês a mês, Sentinel a cada poucos dias)",
-    exemplos: ["q_sup_tres_estratos_3"]
+    exemplos: ["q_avanco"]
   },
   {
     id: "passo2",
