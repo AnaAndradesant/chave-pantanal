@@ -192,9 +192,9 @@
   function mostrar(corpo, ex) {
     corpo.innerHTML = "";
     const vis = el("div", "p-vis");
-    if (ex.sequencia) vis.append(sequencia(ex.sequencia));
-    else if (ex.antes && ex.depois) vis.append(comparador(ex.antes, ex.depois));
+    if (ex.antes && ex.depois) vis.append(comparador(ex.antes, ex.depois));
     else if (ex.imagem) vis.append(figura(ex.imagem, "unica"));
+    if (ex.sequencia) vis.append(sequencia(ex.sequencia));
     if (ex.planet) vis.append(figura(ex.planet, "planet"));
     if (ex.planetPar) vis.append(comparador(ex.planetPar.antes, ex.planetPar.depois, "Planet"));
 
@@ -212,7 +212,7 @@
 
   /* Série de datas alinhadas: imagem grande + botão de reprodução + miniaturas */
   function sequencia(lista) {
-    const fig = el("figure", "fig seq"), tela = el("div", "seq-tela"), barra = el("div", "seq-barra"), tag = el("span", "tag");
+    const fig = el("figure", "fig seq"), tela = el("div", "seq-tela"), barra = el("div", "seq-barra n" + lista.length), tag = el("span", "tag");
     const imgs = lista.map(f => { const i = el("img"); i.src = IMG + f.src; i.alt = "Planet, " + f.rotulo; tela.append(i); return i; });
     const tocar = el("button", "seq-tocar"); tocar.type = "button";
     tela.append(tag, tocar);

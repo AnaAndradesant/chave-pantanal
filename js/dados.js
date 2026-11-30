@@ -166,6 +166,16 @@ EXEMPLOS.q_avanco = {
   sequencia: ["jun/25", "jul/25", "ago/25", "set/25", "out/25"].map((rotulo, i) => ({ src: `q_avanco_${i + 1}.jpg`, rotulo }))
 };
 
+/* Passo 1, contraexemplo: muda a cor na Sentinel, mas a Planet não mostra remoção. */
+EXEMPLOS.q_sem_remocao = {
+  titulo: "Sem remoção e sem maquinário", classe: null, chip: "Não houve remoção",
+  fonte: "Exemplos do projeto (Planet e QGIS)", periodo: "mai/26 a jul/26 (Planet)", coord: "-19.32266, -56.7305",
+  texto: "A Sentinel fica mais rosada, mas na Planet a vegetação arbórea e as estradas continuam iguais nas três datas. Só muda o tom da herbácea e das lagoas. Não há faixas em linha reta nem avanço de maquinário.",
+  antes: { src: "q_sem_remocao_s_antes.jpg", rotulo: "Sentinel-2 2025" },
+  depois: { src: "q_sem_remocao_s_depois.jpg", rotulo: "Sentinel-2 2026" },
+  sequencia: ["mai/26", "jun/26", "jul/26"].map((rotulo, i) => ({ src: `q_sem_remocao_${i + 1}.jpg`, rotulo }))
+};
+
 exemploQgis("degrad_p", "deg", "Degradação · caso P", "-19.314924, -57.326144",
   "Mudança de cor em manchas entre a estrada e o curso d'água, com exposição parcial do solo. É degradação, pois o solo não está tão exposto.", ["jan/26", "abr/26"]);
 exemploQgis("degrad_q", "deg", "Degradação · caso Q", "-19.823157, -57.402207",
@@ -179,7 +189,7 @@ const PASSOS = [
     id: "passo1",
     titulo: "Passo 1 · Confirme que houve remoção",
     sub: "Faixas em linha reta que avançam em intervalo curto (Planet mês a mês, Sentinel a cada poucos dias)",
-    exemplos: ["q_avanco"]
+    exemplos: ["q_avanco", "q_sem_remocao"]
   },
   {
     id: "pasto",

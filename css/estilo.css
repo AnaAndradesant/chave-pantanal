@@ -214,6 +214,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .seq-tocar{position:absolute;right:12px;bottom:12px;z-index:1;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(7,17,12,.75);backdrop-filter:blur(8px);color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
 .seq-tocar:hover{border-color:var(--verde)}
 .seq-barra{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.seq-barra.n3{grid-template-columns:repeat(3,1fr)}
 .seq-mini{padding:0;border:1px solid var(--linha);border-radius:9px;overflow:hidden;background:var(--vidro);color:var(--txt2);cursor:pointer;font:500 11.5px "JetBrains Mono",monospace}
 .seq .seq-mini img{width:100%;border:0;border-radius:0;cursor:pointer;opacity:.6;transition:opacity .25s}
 .seq-mini span{display:block;padding:5px 2px}
@@ -221,6 +222,7 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .seq .seq-mini.on img,.seq .seq-mini:hover img{opacity:1}
 .seq-tocar:focus-visible,.seq-mini:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .fig.seq{width:100%;max-width:561px}
+.fig + .fig.seq{max-width:none}
 
 /* passo com pergunta (pasto exótico) e nota de dúvida */
 .linha.linha-passo{padding:0}
