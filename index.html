@@ -6,7 +6,7 @@
 <title>Chave de Interpretação · PRODES Pantanal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=20261130d">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -52,16 +52,18 @@
   </div>
   <div class="regras">
     <article class="regra revela"><span class="num">A</span><h3>Arbóreas removidas</h3><p>Qualquer remoção de vegetação arbórea é supressão. Polígono só onde havia arbórea na imagem anterior.</p></article>
-    <article class="regra revela"><span class="num">B</span><h3>Intensidade do solo exposto</h3><p>Sem arbóreas removidas, decide a exposição do solo na Sentinel do ano e a limpeza mecanizada intensa.</p></article>
-    <article class="regra revela"><span class="num">C</span><h3>Visível na Sentinel</h3><p>Supressão vista na Planet mas não observável na Sentinel não é inserida (exceto com polígono DETER).</p></article>
-    <article class="regra revela"><span class="num">D</span><h3>Pasto exótico</h3><p>Sempre supressão: limpeza mecanizada para semeadura, verde-limão brilhante e formato geométrico.</p></article>
+    <article class="regra revela"><span class="num">B</span><h3>Só herbácea</h3><p>Decide a intensidade do solo exposto na Sentinel do ano e a limpeza mecanizada intensa.</p></article>
+    <article class="regra revela"><span class="num">C</span><h3>Só arbustos</h3><p>Removeu só os arbustos e manteve a herbácea: é limpeza, portanto degradação.</p></article>
+    <article class="regra revela"><span class="num">D</span><h3>Arbustos + herbácea</h3><p>Removeu os arbustos junto com a herbácea: supressão.</p></article>
+    <article class="regra revela"><span class="num">E</span><h3>Pasto exótico</h3><p>Sempre supressão: limpeza mecanizada para semeadura, verde-limão brilhante e formato geométrico.</p></article>
+    <article class="regra revela"><span class="num">F</span><h3>Murundus e pasto</h3><p>Deixou os murundus e plantou pasto: supressão. Removeu os murundus e há marcas de trator para pasto exótico: supressão.</p></article>
   </div>
 </section>
 
 <footer class="rodape">Fonte: Regras de mapeamento PRODES Pantanal 2026</footer>
 
-<script src="js/dados.js"></script>
-<script src="js/app.js"></script>
-<script src="js/efeitos.js"></script>
+<script src="js/dados.js?v=20261130d"></script>
+<script src="js/app.js?v=20261130d"></script>
+<script src="js/efeitos.js?v=20261130d"></script>
 </body>
 </html>

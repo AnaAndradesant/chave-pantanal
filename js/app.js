@@ -18,8 +18,7 @@
     });
   }
   const seta = () => el("div", "seta");
-  const ramo = (r, b) => { const d = el("div", "ramo"); d.append(el("span", "r", r), b); return d; };
-  const exemplosDaLinha = l => [...new Set([l.principal || [], l.direto ? l.direto.ex : [l.perguntas[0].nao.ex, l.perguntas[1].sim.ex, l.perguntas[1].nao.ex]].flat(2))];
+  const exemplosDaLinha = l => [...new Set(l.supressao.ex.concat(l.degradacao.ex))];
 
   /* ---------- montagem ---------- */
   PASSOS.forEach(p => {
@@ -27,7 +26,7 @@
     raiz.append(seta());
   });
   raiz.append(el("div", "cabec", "<span>Se removeu…</span><span>Passo 3 · Responda às perguntas</span><span>Passo 4 · Classe</span>"));
-  LINHAS.filter(l => l.grupo === "sem").forEach(l => raiz.append(linhaPerguntas(l)));
+  LINHAS.filter(l => l.grupo === "sem").forEach(l => raiz.append(l.perguntas ? linhaPerguntas(l) : linhaSeta(l)));
   const grupo = el("div", "grupo-com");
   LINHAS.filter(l => l.grupo === "com").forEach(l => grupo.append(linhaDireta(l)));
   grupo.append(el("p", "nota", NOTA_POLIGONO));
@@ -35,18 +34,80 @@
   raiz.append(bloco("pasto", PASTO.titulo, PASTO.texto, { titulo: "Pasto exótico plantado", exemplos: PASTO.exemplos }));
 
   function linhaPerguntas(l) {
-    const row = el("div", "linha");
-    const c1 = el("div", "col"), c2 = el("div", "col"), c3 = el("div", "col");
+    const row = el("div", "linha decisao");
     const [q1, q2] = l.perguntas;
-    c1.append(bloco("", l.estrato, l.sub, { titulo: l.estrato, exemplos: exemplosDaLinha(l), container: row }));
-    c2.append(bloco("q", q1.texto, "", { titulo: q1.texto, exemplos: exemplosDaLinha(l), container: row }));
-    c2.append(el("p", "rotulo", "↓ " + q1.simRotulo));
-    c2.append(bloco("q", q2.texto, "", { titulo: q2.texto, exemplos: EX_MECANIZACAO.concat(q2.sim.ex, q2.nao.ex), container: row }));
-    c3.append(ramo(q1.naoRotulo, blocoClasse(q1.nao, l, row)));
-    c3.append(ramo("sim", blocoClasse(q2.sim, l, row)));
-    c3.append(ramo("não", blocoClasse(q2.nao, l, row)));
-    row.append(c1, c2, c3);
+    const ex = exemplosDaLinha(l);
+    const bE = bloco("estrato", l.estrato, l.sub, { titulo: l.estrato, exemplos: ex, container: row });
+    const b1 = bloco("q q1", q1.texto, "", { titulo: q1.texto, exemplos: ex, container: row });
+    const b2 = bloco("q q2", q2.texto, "", { titulo: q2.texto, exemplos: ex.concat(EX_MECANIZACAO), container: row });
+    const bD = blocoClasse(l.degradacao, l, row), bS = blocoClasse(l.supressao, l, row);
+    bD.classList.add("c-deg"); bS.classList.add("c-sup");
+    row.append(bE, b1, bD, b2, bS);
+    setas(row, [
+      { de: bE, para: b1, tipo: "h", cor: "n" },
+      { de: b1, para: bD, tipo: "h", rot: q1.naoRotulo, cor: "deg" },
+      { de: b1, para: b2, tipo: "v", rot: q1.simRotulo, cor: "n" },
+      { de: b2, para: bS, tipo: "h", rot: q2.simRotulo, cor: "sup" },
+      { de: b2, para: bD, tipo: "sobe", rot: q2.naoRotulo, cor: "deg" }
+    ]);
     return row;
+  }
+
+  /* Sem perguntas: o estrato leva direto à classe */
+  function linhaSeta(l) {
+    const row = el("div", "linha decisao");
+    const bE = bloco("estrato", l.estrato, l.sub, { titulo: l.estrato, exemplos: l.direto.ex, container: row });
+    const bC = blocoClasse(l.direto, l, row);
+    bC.classList.add("c-unica");
+    row.append(bE, bC);
+    setas(row, [{ de: bE, para: bC, tipo: "reta", cor: CLASSES[l.direto.classe].tipo }]);
+    return row;
+  }
+
+  /* Setas medidas a partir da posição real dos blocos (refeitas quando a tela muda) */
+  function setas(row, lista) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "setas"); svg.setAttribute("aria-hidden", "true");
+    row.prepend(svg);
+    const no = (t, at, pai) => { const n = document.createElementNS(NS, t); for (const k in at) n.setAttribute(k, at[k]); pai.append(n); return n; };
+    const cx = b => b.offsetLeft + b.offsetWidth / 2, cy = b => b.offsetTop + b.offsetHeight / 2;
+    function desenhar() {
+      svg.replaceChildren();
+      const estreito = matchMedia("(max-width:820px)").matches;
+      lista.forEach(s => {
+        const A = s.de, B = s.para;
+        const ax = A.offsetLeft, aw = A.offsetWidth, ay = A.offsetTop, ah = A.offsetHeight;
+        let pts, px, py;
+        if (estreito) {
+          /* celular: blocos empilhados; as setas para a degradação descem pelas laterais */
+          if (s.cor === "deg" && s.tipo !== "reta") {
+            const dir = s.tipo === "sobe";
+            const x = dir ? ax + aw : ax, lado = dir ? x + 14 : x - 14;
+            const bx = dir ? B.offsetLeft + B.offsetWidth : B.offsetLeft;
+            pts = [[x, cy(A)], [lado, cy(A)], [lado, cy(B)], [bx, cy(B)]];
+            px = x + (dir ? -20 : 26); py = ay + ah + 13;
+          } else { pts = [[cx(A), ay + ah], [cx(A), B.offsetTop]]; px = cx(A) + 28; py = (ay + ah + B.offsetTop) / 2; }
+        } else if (s.tipo === "reta") {
+          pts = [[ax + aw, cy(A)], [B.offsetLeft, cy(A)]];
+        } else if (s.tipo === "h") {
+          const y = s.cor === "deg" ? cy(A) - 8 : s.cor === "sup" ? cy(A) + 4 : cy(A);
+          pts = [[ax + aw, y], [B.offsetLeft, y]]; px = (ax + aw + B.offsetLeft) / 2 - 6; py = s.cor === "sup" ? y + 14 : y - 12;
+        } else if (s.tipo === "v") {
+          pts = [[cx(A), ay + ah], [cx(A), B.offsetTop]]; px = cx(A) + 30; py = (ay + ah + B.offsetTop) / 2;
+        } else {
+          const x1 = ax + aw, y1 = cy(A) - 14, xm = x1 + 28, y2 = B.offsetTop + B.offsetHeight - 14;
+          pts = [[x1, y1], [xm, y1], [xm, y2], [B.offsetLeft, y2]]; px = xm + 22; py = (y1 + y2) / 2 + 2;
+        }
+        const g = no("g", { class: "s-" + s.cor }, svg);
+        no("path", { d: "M" + pts.map(p => p.join(" ")).join("L") }, g);
+        const [p, q] = pts.slice(-2), t = Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI;
+        no("polygon", { points: "0,0 -8,-4.5 -8,4.5", transform: `translate(${q[0]} ${q[1]}) rotate(${t})` }, g);
+        if (s.rot) no("text", { x: px, y: py + 4, "text-anchor": "middle" }, g).textContent = s.rot;
+      });
+    }
+    new ResizeObserver(desenhar).observe(row);
+    document.fonts && document.fonts.ready.then(desenhar);
   }
   function linhaDireta(l) {
     const row = el("div", "linha direta");
@@ -85,7 +146,7 @@
     painel.append(fechar, cab);
 
     if (!ids.length) {
-      painel.append(el("p", "p-vazio", "Ainda não há exemplo no material para este caso. Adicione um em <code>js/dados.js</code>."));
+      painel.append(el("p", "p-vazio", "Exemplo em preparação."));
     } else {
       const abas = el("div", "abas");
       const corpo = el("div", "p-corpo");
@@ -111,15 +172,16 @@
     if (ex.antes && ex.depois) vis.append(comparador(ex.antes, ex.depois));
     else if (ex.imagem) vis.append(figura(ex.imagem, "unica"));
     if (ex.planet) vis.append(figura(ex.planet, "planet"));
+    if (ex.planetPar) vis.append(comparador(ex.planetPar.antes, ex.planetPar.depois, "Planet"));
 
     const ficha = el("div", "ficha");
     if (ex.classe) { const c = CLASSES[ex.classe]; ficha.append(el("span", "chip " + c.tipo, "Decisão: " + c.nome)); }
     else ficha.append(el("span", "chip", "Caso de referência / dúvida"));
     ficha.append(el("h3", "nome", ex.titulo), el("p", "desc", ex.texto));
     const meta = el("dl", "meta");
-    meta.innerHTML = (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + `<dt>Coordenada</dt><dd>${ex.coord}</dd><dt>Fonte</dt><dd>${FONTE}, slide ${ex.slide}</dd>`;
+    meta.innerHTML = (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + `<dt>Coordenada</dt><dd>${ex.coord}</dd><dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
     ficha.append(meta);
-    if (ex.antes && ex.depois) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas da Sentinel."));
+    if (ex.antes && ex.depois) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas."));
     corpo.append(vis, ficha);
   }
 
@@ -131,7 +193,7 @@
     return fig;
   }
 
-  function comparador(a, d) {
+  function comparador(a, d, sensor = "Sentinel") {
     const wrap = el("figure", "fig");
     const box = el("div", "comparador");
     box.innerHTML = `
@@ -142,7 +204,8 @@
     const s = box.querySelector(".slider"), antes = box.querySelector(".antes"), div = box.querySelector(".divisor");
     const set = v => { antes.style.clipPath = `inset(0 ${100 - v}% 0 0)`; div.style.left = v + "%"; };
     s.addEventListener("input", () => set(s.value)); set(50);
-    wrap.append(box, el("figcaption", "", `Sentinel · ${a.rotulo.replace("Sentinel-2 ", "")} ↔ ${d.rotulo.replace("Sentinel-2 ", "")}`));
+    if (sensor === "Planet") { const im = antes.querySelector("img"); im.addEventListener("load", () => { box.style.aspectRatio = im.naturalWidth + " / " + im.naturalHeight; }); }
+    wrap.append(box, el("figcaption", "", `${sensor} · ${a.rotulo.replace(/^(Sentinel-2|Planet) /, "")} ↔ ${d.rotulo.replace(/^(Sentinel-2|Planet) /, "")}`));
     return wrap;
   }
 
