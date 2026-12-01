@@ -6,7 +6,7 @@
 <title>Chave de Interpretação · PRODES Pantanal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=20261201e">
+<link rel="stylesheet" href="css/estilo.css?v=20261201h">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -50,20 +50,32 @@
     <h2>O que decide a classe</h2>
   </div>
   <div class="regras">
-    <article class="regra larga revela"><span class="num">A</span><h3>Maquinário ou arbóreas</h3><p>Comece por aqui. Sem maquinário e sem remoção de arbóreas: manejo ou degradação. Com um dos dois, siga para o Passo 2.</p></article>
+    <article class="regra larga revela"><span class="num">A</span><h3>Maquinário e intensidade</h3>
+      <p>A Planet confirma o maquinário e mostra quanto da vegetação saiu. A Sentinel do ano mostra quanto solo ficou exposto na data de detecção.</p>
+      <div class="intens">
+        <div class="int sup"><h4>Limpeza intensa</h4>
+          <dl><dt>Planet</dt><dd>Faixas em linha reta que avançam em intervalo curto, com a vegetação raspada rente ao solo. Pode ter leiras.</dd>
+          <dt>Sentinel</dt><dd>Solo exposto evidente, com limites geométricos.</dd></dl>
+          <p class="res">Supressão</p></div>
+        <div class="int deg"><h4>Limpeza menos intensa</h4>
+          <dl><dt>Planet</dt><dd>Sinais de maquinário sem raspar a vegetação, com parte dela remanescente.</dd>
+          <dt>Sentinel</dt><dd>Pouco ou nenhum solo exposto, com forma sutil.</dd></dl>
+          <p class="res">Manejo ou degradação</p></div>
+      </div>
+      <p class="obs"><b>Intensa na Planet, mas sem solo exposto na Sentinel do ano:</b> se saiu só a herbácea, é manejo ou degradação. <b>Exceções:</b> remoção de arbóreas e pasto exótico são sempre supressão, mesmo sem solo exposto.</p>
+    </article>
     <article class="regra revela"><span class="num">B</span><h3>Arbóreas removidas</h3><p>Qualquer remoção de vegetação arbórea é supressão, mesmo sem maquinário identificado. Nesse caso, insira somente as arbóreas que foram retiradas. Polígono só onde havia arbórea na imagem anterior.</p></article>
     <article class="regra revela"><span class="num">C</span><h3>Só herbácea</h3><p>Decide a intensidade do solo exposto na Sentinel do ano e a limpeza mecanizada intensa.</p></article>
     <article class="regra revela"><span class="num">D</span><h3>Só arbustos</h3><p>Removeu só os arbustos e manteve a herbácea: é limpeza, portanto degradação. Se a limpeza foi mecanizada e intensa, a herbácea saiu junto: use a regra E.</p></article>
     <article class="regra revela"><span class="num">E</span><h3>Arbustos + herbácea</h3><p>Removeu os arbustos junto com a herbácea: supressão.</p></article>
     <article class="regra revela"><span class="num">F</span><h3>Pasto exótico</h3><p>Sempre supressão: limpeza mecanizada para semeadura, verde-limão brilhante e formato geométrico.</p></article>
-    <article class="regra revela"><span class="num">G</span><h3>Murundus e pasto</h3><p>Deixou os murundus e plantou pasto: supressão. Removeu os murundus e há marcas de trator para pasto exótico: supressão.</p></article>
   </div>
 </section>
 
 <footer class="rodape">Fonte: Regras de mapeamento PRODES Pantanal 2026</footer>
 
-<script src="js/dados.js?v=20261201e"></script>
-<script src="js/app.js?v=20261201e"></script>
-<script src="js/efeitos.js?v=20261201e"></script>
+<script src="js/dados.js?v=20261201h"></script>
+<script src="js/app.js?v=20261201h"></script>
+<script src="js/efeitos.js?v=20261201h"></script>
 </body>
 </html>

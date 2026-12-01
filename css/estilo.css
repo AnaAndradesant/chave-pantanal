@@ -157,6 +157,17 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .regra .num{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font:600 15px "Space Grotesk";color:#07110c;background:linear-gradient(135deg,var(--verde),var(--ciano))}
 .regra h3{margin:16px 0 8px;font-size:18px}
 .regra p{margin:0;color:var(--txt2);font-size:14px}
+.regra.larga{grid-column:1/-1}
+.intens{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0 14px}
+.int{display:flex;flex-direction:column;padding:16px 18px;border-radius:14px;border:1px solid;--c:var(--deg);border-color:color-mix(in srgb,var(--c) 35%,transparent)}
+.int.sup{--c:var(--sup);background:var(--sup-bg)}.int.deg{background:var(--deg-bg)}
+.int h4{margin:0 0 10px;font:600 15.5px "Space Grotesk",Inter,sans-serif}
+.int dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;font-size:14px}
+.int dt{font:500 12px/1.75 "JetBrains Mono",monospace;color:var(--txt3)}
+.int dd{margin:0;color:var(--txt2)}
+.regra .res{margin-top:auto;font:600 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:color-mix(in srgb,var(--c) 80%,#fff)}
+.regra .obs b{color:var(--txt)}
+@media (max-width:700px){.intens{grid-template-columns:1fr}}
 
 .legenda{display:flex;flex-wrap:wrap;gap:12px 30px;margin-top:26px;color:var(--txt2);font-size:13.5px}
 .legenda span{display:flex;align-items:center;gap:8px}
@@ -185,7 +196,6 @@ button.lupa:hover{text-decoration:underline}
 .meta .coord a{color:var(--verde);font-size:12.5px;text-decoration:none}
 .meta .coord a:hover{text-decoration:underline}
 .copiar:focus-visible,.meta .coord a:focus-visible,button.lupa:focus-visible,.fechar:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
-.regra.larga{grid-column:1/-1}
 
 @media (max-width:820px){
   .links{display:none}
@@ -219,7 +229,7 @@ button.lupa:hover{text-decoration:underline}
 }
 .linha.decisao .c-unica{grid-area:1/3}
 @media (max-width:820px){.linha.decisao .c-unica{grid-area:2/1}}
-@media (min-width:1000px){.regras{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1000px){.regras{grid-template-columns:repeat(6,1fr)}.regra:not(.larga){grid-column:span 2}.regra:not(.larga):nth-last-child(-n+2){grid-column:span 3}}
 
 /* sequência de datas (Passo 1) */
 .seq-tela{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--linha)}
