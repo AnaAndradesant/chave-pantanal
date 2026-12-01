@@ -38,12 +38,12 @@ h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
 .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 70%;filter:saturate(1.05) brightness(.7);animation:kenburns 30s ease-in-out infinite alternate}
 @keyframes kenburns{to{transform:scale(1.12) translate(-2%,-1%)}}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 40%,rgba(7,9,10,.35),rgba(7,9,10,.92) 70%),linear-gradient(to bottom,transparent 60%,var(--bg))}
-.hero-in{max-width:880px;text-align:center}
+.hero-in{max-width:1000px;text-align:center}
 .pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--linha2);backdrop-filter:blur(10px);font-size:13px;color:var(--txt2);animation:sobe .9s var(--ease) both}
 .pulso{width:8px;height:8px;border-radius:50%;background:var(--verde);box-shadow:0 0 0 0 rgba(62,229,154,.7);animation:pulso 2s infinite}
 @keyframes pulso{70%{box-shadow:0 0 0 10px rgba(62,229,154,0)}100%{box-shadow:0 0 0 0 rgba(62,229,154,0)}}
-.hero h1{font-size:clamp(44px,8.5vw,104px);line-height:.95;margin:22px 0 18px;font-weight:700;animation:sobe 1s .1s var(--ease) both}
-.hero h1 .x{color:var(--txt3);font-weight:500}
+.hero h1{font-size:clamp(38px,6vw,74px);line-height:1.04;margin:22px 0 18px;font-weight:700;animation:sobe 1s .1s var(--ease) both}
+.hero h1 .grad{display:block;padding-bottom:.08em}
 .grad{background:linear-gradient(100deg,var(--verde),var(--ciano) 50%,var(--verde));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 6s linear infinite}
 @keyframes brilho{to{background-position:200% center}}
 .hero p{font-size:clamp(16px,2vw,19px);color:var(--txt2);max-width:600px;margin:0 auto 36px;animation:sobe 1s .2s var(--ease) both}
