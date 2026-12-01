@@ -127,35 +127,35 @@ function exemploQgis(id, classe, titulo, coord, texto, datas = ["antes", "depois
     }
   };
 }
-exemploQgis("herb_sup", "sup", "Herbácea · caso A", "-19.765395, -57.678736",
+exemploQgis("herb_sup", "sup", "Herbácea · limites retos", "-19.765395, -57.678736",
   "Remoção do estrato herbáceo em área de limites retos, com solo exposto.");
-exemploQgis("sup_herb", "sup", "Herbácea · caso B", "-18.834075, -55.949589",
+exemploQgis("sup_herb", "sup", "Herbácea · capões mantidos", "-18.834075, -55.949589",
   "Remoção do estrato herbáceo, com solo exposto claro na área limpa e capões no entorno mantidos.");
-exemploQgis("sup_herb_2", "sup", "Herbácea · caso C", "-19.032516, -55.797228",
+exemploQgis("sup_herb_2", "sup", "Herbácea · área geométrica", "-19.032516, -55.797228",
   "Remoção do estrato herbáceo em área geométrica, com solo exposto evidente na Sentinel e na Planet.");
-exemploQgis("sup_herb_3", "sup", "Herbácea · caso D", "-18.938847, -55.509815",
-  "Remoção do estrato herbáceo com solo exposto evidente. Área próxima ao ponto do slide 35.");
-exemploQgis("degrad", "deg", "Degradação · caso E", "-19.351607, -55.966415",
-  "Sinais de limpeza com menor intensidade de solo exposto. Área próxima ao ponto do slide 37.");
-exemploQgis("supr_arbu_herb", "sup", "Herbácea + arbustos · caso F", "-19.441472, -56.088434",
+exemploQgis("sup_herb_3", "sup", "Herbácea · solo muito exposto", "-18.938847, -55.509815",
+  "Remoção do estrato herbáceo com solo exposto evidente.");
+exemploQgis("degrad", "man", "Herbácea · limpeza menos intensa", "-19.351607, -55.966415",
+  "Sinais de limpeza com menor intensidade de solo exposto.");
+exemploQgis("supr_arbu_herb", "sup", "Herbácea + arbustos · entre capões", "-19.441472, -56.088434",
   "Remoção de herbácea e arbustos entre os capões, com solo exposto claro.");
-exemploQgis("sup_arbu_herb", "sup", "Herbácea + arbustos · caso G", "-16.345558, -57.931236",
+exemploQgis("sup_arbu_herb", "sup", "Herbácea + arbustos · árvores mantidas", "-16.345558, -57.931236",
   "Remoção de herbácea e arbustos com solo exposto, mantendo indivíduos arbóreos.");
-exemploQgis("degrad_arbus", "deg", "Só arbustos · caso H", "-17.737028, -56.913666",
+exemploQgis("degrad_arbus", "deg", "Só arbustos · herbácea mantida", "-17.737028, -56.913666",
   "Só os arbustos foram removidos e a herbácea foi mantida: é limpeza, portanto degradação.");
-exemploQgis("sup_arbu_arbo", "sup", "Arbustos + arbóreas · caso I", "-16.539569, -56.876548",
-  "Remoção de arbustos e arbóreas. Área próxima ao ponto do slide 38.");
-exemploQgis("sup_tres_estratos", "sup", "Três estratos · caso J", "-19.261498, -56.129774",
+exemploQgis("sup_arbu_arbo", "sup", "Arbustos + arbóreas · solo claro", "-16.539569, -56.876548",
+  "Remoção de arbustos e arbóreas.");
+exemploQgis("sup_tres_estratos", "sup", "Três estratos · leiras na Planet", "-19.261498, -56.129774",
   "Remoção dos três estratos, com leiras aparentes na Planet.");
-exemploQgis("sup_tres_estratos_2", "sup", "Três estratos · caso K", "-19.664604, -55.515091",
+exemploQgis("sup_tres_estratos_2", "sup", "Três estratos · árvores isoladas", "-19.664604, -55.515091",
   "Remoção em área geométrica, com indivíduos arbóreos isolados remanescentes.");
-exemploQgis("sup_tres_estratos_3", "sup", "Três estratos · caso L", "-18.258089, -55.78626",
-  "Remoção dos três estratos com solo exposto e leiras. Área próxima ao ponto do slide 36.");
-exemploQgis("supr_past_exo", "sup", "Pasto exótico · caso M", "-20.135773, -56.007394",
-  "Área geométrica com tonalidade verde mais clara após a limpeza. Área próxima ao ponto do slide 26.");
-exemploQgis("sup_past_exo", "sup", "Pasto exótico · caso N", "-19.247634, -56.657347",
+exemploQgis("sup_tres_estratos_3", "sup", "Três estratos · leiras e solo exposto", "-18.258089, -55.78626",
+  "Remoção dos três estratos com solo exposto e leiras.");
+exemploQgis("supr_past_exo", "sup", "Pasto exótico · verde mais claro", "-20.135773, -56.007394",
+  "Área geométrica com tonalidade verde mais clara após a limpeza.");
+exemploQgis("sup_past_exo", "sup", "Pasto exótico · entre lagoas", "-19.247634, -56.657347",
   "Área com tonalidade verde brilhante e limites retos após a limpeza.");
-exemploQgis("sup_past_exo_2", "sup", "Pasto exótico · caso O", "-19.5293, -56.951403",
+exemploQgis("sup_past_exo_2", "sup", "Pasto exótico · limites retos", "-19.5293, -56.951403",
   "Área com tonalidade verde brilhante e limites retos após a limpeza.");
 
 /* Sequência do Passo 1: imagens Planet alinhadas, da mais antiga para a mais nova. Mesmo local do slide 45. */
@@ -176,11 +176,11 @@ EXEMPLOS.q_sem_remocao = {
   sequencia: ["mai/26", "jun/26", "jul/26"].map((rotulo, i) => ({ src: `q_sem_remocao_${i + 1}.jpg`, rotulo }))
 };
 
-exemploQgis("degrad_p", "deg", "Degradação · caso P", "-19.314924, -57.326144",
+exemploQgis("degrad_p", "man", "Herbácea · junto ao curso d'água", "-19.314924, -57.326144",
   "Mudança de cor em manchas entre a estrada e o curso d'água, com exposição parcial do solo. É degradação, pois o solo não está tão exposto.", ["jan/26", "abr/26"]);
-exemploQgis("degrad_q", "deg", "Degradação · caso Q", "-19.823157, -57.402207",
+exemploQgis("degrad_q", "deg", "Só arbustos · junto à estrada", "-19.823157, -57.402207",
   "Áreas mais claras junto à estrada na segunda data, com vegetação remanescente. É degradação, pois o solo não está tão exposto.", ["mai/26", "ago/26"]);
-exemploQgis("sup_arbo", "sup", "Removeu arbóreas · caso R", "-16.406395, -57.031536",
+exemploQgis("sup_arbo", "sup", "Arbóreas · junto à estrada", "-16.406395, -57.031536",
   "Vegetação arbórea removida junto à estrada: em jun/25 a área estava coberta e em ago/26 aparece aberta, com solo claro.", ["jun/25", "ago/26"]);
 
 /* Passos no alto da chave. Com "decisao", o passo é uma pergunta: a "resposta" leva à classe ao lado e a outra segue abaixo. */
@@ -250,5 +250,8 @@ const LINHAS = [
 const NOTA_POLIGONO = "Forma do polígono (arbóreas/arbustivas): mapear só onde havia vegetação arbórea na imagem do ano anterior";
 
 const NOTA_DUVIDA = "<b>Não deu para decidir?</b> Não force a classe: leve o caso como dúvida.";
+
+/* Legenda sob cada comparação Sentinel */
+const LEGENDA_SENTINEL = '<span><i style="background:#1fb51f"></i>vegetação verde</span><span><i style="background:#f0a6b4"></i>solo exposto ou vegetação seca</span><span><i style="background:#2a2fc0"></i>água (azul ou preto)</span><span><i style="background:#3a3036"></i>polígono escuro: máscara 2025</span><em>O rosa sozinho não confirma remoção: confira na Planet.</em>';
 
 const FONTE = "Regras de mapeamento PRODES Pantanal 2026";

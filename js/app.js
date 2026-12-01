@@ -175,7 +175,7 @@
       const corpo = el("div", "p-corpo");
       ids.forEach((id, i) => {
         const ex = EXEMPLOS[id];
-        const a = el("button", "aba" + (i ? "" : " on"), `<span class="dot ${ex.classe || "q"}"></span>${ex.titulo}`);
+        const a = el("button", "aba" + (i ? "" : " on"), `<span class="dot ${ex.classe ? CLASSES[ex.classe].tipo : "q"}"></span>${ex.titulo}`);
         a.type = "button";
         a.addEventListener("click", () => { abas.querySelectorAll(".aba").forEach(x => x.classList.remove("on")); a.classList.add("on"); mostrar(corpo, ex); });
         abas.append(a);
@@ -203,15 +203,23 @@
     else ficha.append(el("span", "chip", ex.chip || "Caso de referência / dúvida"));
     ficha.append(el("h3", "nome", ex.titulo), el("p", "desc", ex.texto));
     const meta = el("dl", "meta");
-    meta.innerHTML = (ex.periodo ? `<dt>Período</dt><dd>${ex.periodo}</dd>` : "") + (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + (ex.coord ? `<dt>Coordenada</dt><dd>${ex.coord}</dd>` : "") + `<dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
+    meta.innerHTML = (ex.periodo ? `<dt>Período</dt><dd>${ex.periodo}</dd>` : "") + (ex.tile ? `<dt>Tile</dt><dd>${ex.tile}</dd>` : "") + (ex.coord ? `<dt>Coordenada</dt><dd class="coord"><span>${ex.coord}</span><button type="button" class="copiar">Copiar</button><a href="https://www.google.com/maps?t=k&q=${ex.coord.replace(/ /g, "")}" target="_blank" rel="noopener">Ver no mapa ↗</a></dd>` : "") + `<dt>Fonte</dt><dd>${ex.slide ? FONTE + ", slide " + ex.slide : ex.fonte}</dd>`;
     ficha.append(meta);
+    const cp = meta.querySelector(".copiar");
+    if (cp) cp.addEventListener("click", () => copiar(ex.coord, cp));
     if (ex.planetPar || (ex.antes && ex.depois)) ficha.append(el("p", "dica", "↔ Arraste a barra sobre a imagem para comparar as datas."));
     if (ex.sequencia) ficha.append(el("p", "dica", "Clique em uma data para parar nela; ▶ volta a reproduzir."));
     corpo.append(vis, ficha);
   }
 
+  function copiar(texto, botao) {
+    const fim = ok => { botao.textContent = ok ? "Copiado ✓" : "Não copiou"; setTimeout(() => { botao.textContent = "Copiar"; }, 1600); };
+    if (!navigator.clipboard) { fim(false); return; }
+    navigator.clipboard.writeText(texto).then(() => fim(true), () => fim(false));
+  }
+
   /* Série de datas alinhadas: imagem grande + botão de reprodução + miniaturas */
-  function sequencia(lista) {
+  function sequencia(lista, grande) {
     const fig = el("figure", "fig seq"), tela = el("div", "seq-tela"), barra = el("div", "seq-barra n" + lista.length), tag = el("span", "tag");
     const imgs = lista.map(f => { const i = el("img"); i.src = IMG + f.src; i.alt = "Planet, " + f.rotulo; tela.append(i); return i; });
     const tocar = el("button", "seq-tocar"); tocar.type = "button";
@@ -244,6 +252,7 @@
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
       Promise.all(imgs.map(m => m.decode().catch(() => {}))).then(() => { if (fig.isConnected && !timer && atual === 0) reproduzir(); });
     fig.append(tela, barra);
+    if (!grande) fig.append(legendaZoom(`Planet · ${lista[0].rotulo} a ${lista[ultima].rotulo}`, () => sequencia(lista, true)));
     return fig;
   }
 
@@ -255,7 +264,7 @@
     return fig;
   }
 
-  function comparador(a, d, sensor = "Sentinel") {
+  function comparador(a, d, sensor = "Sentinel", grande) {
     const wrap = el("figure", "fig");
     const box = el("div", "comparador");
     box.innerHTML = `
@@ -267,15 +276,40 @@
     const set = v => { antes.style.clipPath = `inset(0 ${100 - v}% 0 0)`; div.style.left = v + "%"; };
     s.addEventListener("input", () => set(s.value)); set(50);
     if (sensor === "Planet") { const im = antes.querySelector("img"); im.addEventListener("load", () => { box.style.aspectRatio = im.naturalWidth + " / " + im.naturalHeight; }); }
-    wrap.append(box, el("figcaption", "", `${sensor} · ${a.rotulo.replace(/^(Sentinel-2|Planet) /, "")} ↔ ${d.rotulo.replace(/^(Sentinel-2|Planet) /, "")}`));
+    wrap.append(box);
+    const nome = `${sensor} · ${a.rotulo.replace(/^(Sentinel-2|Planet) /, "")} ↔ ${d.rotulo.replace(/^(Sentinel-2|Planet) /, "")}`;
+    if (grande) wrap.append(el("figcaption", "", nome));
+    else wrap.append(legendaZoom(nome, () => comparador(a, d, sensor, true)));
+    if (sensor === "Sentinel" && !grande) wrap.append(el("p", "cores", LEGENDA_SENTINEL));
     return wrap;
   }
 
   /* ---------- zoom ---------- */
-  const lb = el("div", "lightbox"); lb.innerHTML = '<img alt=""><p></p>'; document.body.append(lb);
-  lb.addEventListener("click", e => { e.stopPropagation(); lb.classList.remove("on"); });
-  function zoom(f) { lb.querySelector("img").src = IMG + f.src; lb.querySelector("p").textContent = f.rotulo; lb.classList.add("on"); }
+  const lb = el("div", "lightbox"), lbCorpo = el("div", "lb-corpo"), lbX = el("button", "fechar", "✕");
+  lbX.type = "button"; lbX.setAttribute("aria-label", "Fechar imagem ampliada");
+  lb.append(lbX, lbCorpo); document.body.append(lb);
+  let lbVolta = null;
+  function fecharZoom() {
+    if (!lb.classList.contains("on")) return;
+    lb.classList.remove("on"); lbCorpo.innerHTML = "";
+    if (lbVolta) lbVolta.focus({ preventScroll: true });
+    lbVolta = null;
+  }
+  lb.addEventListener("click", e => { e.stopPropagation(); if (!lbCorpo.contains(e.target)) fecharZoom(); });
+  function ampliar(no, volta) {
+    lbCorpo.innerHTML = ""; lbVolta = volta || null;
+    const im = no.querySelector("img"), medir = () => { if (im.naturalWidth) lbCorpo.style.setProperty("--r", im.naturalWidth / im.naturalHeight); };
+    im.addEventListener("load", medir); medir();
+    lbCorpo.append(no); lb.classList.add("on"); lbX.focus({ preventScroll: true });
+  }
+  function zoom(f) { const n = el("figure", "fig"); n.innerHTML = `<img src="${IMG}${f.src}" alt="${f.rotulo}"><figcaption>${f.rotulo}</figcaption>`; ampliar(n); }
+  /* legenda da imagem com o botão que abre a mesma visualização em tela cheia */
+  function legendaZoom(texto, fazer) {
+    const cap = el("figcaption", "", `<span>${texto}</span>`), b = el("button", "lupa", "⤢ ampliar");
+    b.type = "button"; b.addEventListener("click", () => ampliar(fazer(), b));
+    cap.append(b); return cap;
+  }
 
   document.addEventListener("click", limpar);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { if (lb.classList.contains("on")) lb.classList.remove("on"); else limpar(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { if (lb.classList.contains("on")) fecharZoom(); else limpar(); } });
 })();
