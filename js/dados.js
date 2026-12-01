@@ -187,10 +187,10 @@ exemploQgis("sup_arbo", "sup", "Arbóreas · junto à estrada", "-16.406395, -57
 const PASSOS = [
   {
     id: "passo1",
-    titulo: "Passo 1 · Confirme a remoção: identificou maquinário?",
-    sub: "Faixas em linha reta que avançam em intervalo curto (Planet mês a mês, Sentinel a cada poucos dias)",
+    titulo: "Passo 1 · Identificou maquinário ou remoção de arbóreas?",
+    sub: "Maquinário: faixas em linha reta que avançam em intervalo curto (Planet mês a mês, Sentinel a cada poucos dias). Arbóreas: se removeu, siga mesmo sem maquinário.",
     exemplos: ["q_avanco", "q_sem_remocao"],
-    decisao: { resposta: "não", estrato: "Sem maquinário", classe: "man", obs: "sem sinal de maquinário", ex: ["q_sem_remocao"] }
+    decisao: { resposta: "não", estrato: "Nenhum dos dois", classe: "man", obs: "sem maquinário e sem remoção de arbóreas", ex: ["q_sem_remocao"] }
   },
   {
     id: "pasto",
@@ -243,11 +243,11 @@ const LINHAS = [
   },
   {
     id: "arbo", estrato: "Removeu arbóreas", sub: "com ou sem os outros estratos", grupo: "com",
-    direto: { classe: "sup", obs: "independe do solo exposto", ex: ["q_sup_arbo", "q_sup_arbu_arbo", "q_sup_tres_estratos_3", "q_sup_tres_estratos", "q_sup_tres_estratos_2"] }
+    direto: { classe: "sup", obs: "mesmo sem maquinário ou solo exposto", ex: ["q_sup_arbo", "q_sup_arbu_arbo", "q_sup_tres_estratos_3", "q_sup_tres_estratos", "q_sup_tres_estratos_2"] }
   }
 ];
 
-const NOTA_POLIGONO = "Forma do polígono (arbóreas/arbustivas): mapear só onde havia vegetação arbórea na imagem do ano anterior";
+const NOTA_POLIGONO = "Forma do polígono (arbóreas/arbustivas): mapear só onde havia vegetação arbórea na imagem do ano anterior. Sem maquinário identificado, insira somente as arbóreas que foram retiradas.";
 
 const NOTA_DUVIDA = "<b>Não deu para decidir?</b> Não force a classe: leve o caso como dúvida.";
 
